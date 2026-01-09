@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="48" fill="#2D2926"/>
+  <text x="50" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="600" fill="#FAF7F4">SC</text>
+  <circle cx="75" cy="25" r="8" fill="#E8614D"/>
+  <circle cx="85" cy="45" r="6" fill="#C9A962"/>
+  <circle cx="78" cy="65" r="5" fill="#7D756E"/>
+</svg>
