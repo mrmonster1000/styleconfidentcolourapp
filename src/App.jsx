@@ -244,6 +244,9 @@ function ColorDetail({ color, onClose, onCopy }) {
 function CameraScreen({ seasonId, onBack, onSelectSeason }) {
   const [image, setImage] = useState(null);
   const [overlayColor, setOverlayColor] = useState(null);
+  const [colorWheelIndex, setColorWheelIndex] = useState(0);
+  const [wheelMode, setWheelMode] = useState(false);
+  const [touchStart, setTouchStart] = useState(null);
   const defaultSeason = 'soft-autumn';
   const [currentSeason, setCurrentSeason] = useState(seasonId && seasonId.length > 0 ? seasonId : defaultSeason);
   const fileInputRef = useRef(null);
@@ -361,20 +364,92 @@ function CameraScreen({ seasonId, onBack, onSelectSeason }) {
 
         {image && (
           <div className="photo-preview">
-            <div className="photo-container">
+            <div
+              className="photo-container colour-wheel-container"
+              onTouchStart={(e) => setTouchStart(e.touches[0].clientX)}
+              onTouchEnd={(e) => {
+                if (touchStart === null) return;
+                const diff = e.changedTouches[0].clientX - touchStart;
+                if (Math.abs(diff) > 50) {
+                  if (diff > 0) {
+                    setColorWheelIndex(prev => (prev - 1 + allColors.length) % allColors.length);
+                  } else {
+                    setColorWheelIndex(prev => (prev + 1) % allColors.length);
+                  }
+                }
+                setTouchStart(null);
+              }}
+            >
               <img src={image} alt="Your photo" />
-              {overlayColor && (
-                <div
-                  className="color-overlay-drape"
-                  style={{ backgroundColor: overlayColor.hex, opacity: 0.6 }}
-                >
-                  <span className="overlay-label">{overlayColor.name}</span>
-                </div>
-              )}
+
+              {/* Colour wheel around the photo */}
+              <div className="colour-wheel">
+                {allColors.slice(0, 12).map((color, i) => {
+                  const angle = (i * 30) - 90 + (colorWheelIndex * -30);
+                  const isActive = i === (colorWheelIndex % 12);
+                  return (
+                    <div
+                      key={i}
+                      className={`wheel-swatch ${isActive ? 'active' : ''}`}
+                      style={{
+                        backgroundColor: color.hex,
+                        transform: `rotate(${angle}deg) translateY(-140px) rotate(${-angle}deg)`,
+                        opacity: isActive ? 1 : 0.7,
+                        scale: isActive ? '1.3' : '1',
+                      }}
+                      onClick={() => setColorWheelIndex(i)}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Current colour drape overlay */}
+              <div
+                className="color-overlay-drape"
+                style={{
+                  backgroundColor: allColors[colorWheelIndex % allColors.length]?.hex,
+                  opacity: 0.55
+                }}
+              />
+
+              {/* Current colour label */}
+              <div className="wheel-colour-label">
+                <span className="colour-name">{allColors[colorWheelIndex % allColors.length]?.name}</span>
+              </div>
+
+              {/* Swipe hint arrows */}
+              <button
+                className="wheel-arrow left"
+                onClick={() => setColorWheelIndex(prev => (prev - 1 + allColors.length) % allColors.length)}
+              >
+                ‹
+              </button>
+              <button
+                className="wheel-arrow right"
+                onClick={() => setColorWheelIndex(prev => (prev + 1) % allColors.length)}
+              >
+                ›
+              </button>
             </div>
-            <button className="retake-btn" onClick={() => setImage(null)}>
-              Take New Photo
-            </button>
+
+            <div className="wheel-controls">
+              <p className="swipe-hint">← Swipe or tap arrows to try colours →</p>
+              <div className="wheel-buttons">
+                <button className="retake-btn" onClick={() => { setImage(null); setColorWheelIndex(0); }}>
+                  New Photo
+                </button>
+                <button
+                  className="this-is-me-btn"
+                  onClick={() => {
+                    const selectedColor = allColors[colorWheelIndex % allColors.length];
+                    setOverlayColor(selectedColor);
+                    alert(`Great choice! ${selectedColor.name} looks lovely on you.`);
+                  }}
+                >
+                  This suits me!
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
