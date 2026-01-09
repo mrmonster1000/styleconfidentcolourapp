@@ -72,9 +72,16 @@ function HomeScreen({ onSelectSeason, onOpenCamera, userSeason }) {
 function PaletteViewer({ seasonId, onBack, onOpenCamera, onDownload }) {
   const [selectedColor, setSelectedColor] = useState(null);
   const [copiedColor, setCopiedColor] = useState(null);
-  const season = getSeasonById(seasonId);
+  const season = getSeasonById(seasonId) || getSeasonById('soft-autumn');
 
-  if (!season) return <div>Palette not found</div>;
+  if (!season) {
+    return (
+      <div className="palette-viewer" style={{ padding: '40px 20px', textAlign: 'center' }}>
+        <button className="back-btn" onClick={onBack}>← Back</button>
+        <p style={{ marginTop: '40px', color: '#7D756E' }}>Please select a palette from the home screen.</p>
+      </div>
+    );
+  }
 
   const copyColor = (hex) => {
     navigator.clipboard.writeText(hex);
@@ -237,13 +244,14 @@ function ColorDetail({ color, onClose, onCopy }) {
 function CameraScreen({ seasonId, onBack, onSelectSeason }) {
   const [image, setImage] = useState(null);
   const [overlayColor, setOverlayColor] = useState(null);
-  const [currentSeason, setCurrentSeason] = useState(seasonId || 'true-autumn');
+  const defaultSeason = 'soft-autumn';
+  const [currentSeason, setCurrentSeason] = useState(seasonId && seasonId.length > 0 ? seasonId : defaultSeason);
   const fileInputRef = useRef(null);
   const videoRef = useRef(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [facingMode, setFacingMode] = useState('user');
 
-  const season = getSeasonById(currentSeason);
+  const season = getSeasonById(currentSeason) || getSeasonById(defaultSeason);
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
