@@ -363,92 +363,129 @@ function CameraScreen({ seasonId, onBack, onSelectSeason }) {
         )}
 
         {image && (
-          <div className="photo-preview">
-            <div
-              className="photo-container colour-wheel-container"
-              onTouchStart={(e) => setTouchStart(e.touches[0].clientX)}
-              onTouchEnd={(e) => {
-                if (touchStart === null) return;
-                const diff = e.changedTouches[0].clientX - touchStart;
-                if (Math.abs(diff) > 50) {
-                  if (diff > 0) {
-                    setColorWheelIndex(prev => (prev - 1 + allColors.length) % allColors.length);
-                  } else {
-                    setColorWheelIndex(prev => (prev + 1) % allColors.length);
-                  }
+          <div
+            className="photo-preview"
+            onTouchStart={(e) => setTouchStart(e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchStart === null) return;
+              const diff = e.changedTouches[0].clientX - touchStart;
+              if (Math.abs(diff) > 50) {
+                const seasonIds = seasonsList.map(s => s.id);
+                const currentIndex = seasonIds.indexOf(currentSeason);
+                if (diff > 0) {
+                  // Swipe right - previous season
+                  const newIndex = (currentIndex - 1 + seasonIds.length) % seasonIds.length;
+                  setCurrentSeason(seasonIds[newIndex]);
+                } else {
+                  // Swipe left - next season
+                  const newIndex = (currentIndex + 1) % seasonIds.length;
+                  setCurrentSeason(seasonIds[newIndex]);
                 }
-                setTouchStart(null);
-              }}
-            >
-              <img src={image} alt="Your photo" />
-
-              {/* Colour wheel around the photo */}
-              <div className="colour-wheel">
-                {allColors.slice(0, 12).map((color, i) => {
-                  const angle = (i * 30) - 90 + (colorWheelIndex * -30);
-                  const isActive = i === (colorWheelIndex % 12);
-                  return (
-                    <div
-                      key={i}
-                      className={`wheel-swatch ${isActive ? 'active' : ''}`}
-                      style={{
-                        backgroundColor: color.hex,
-                        transform: `rotate(${angle}deg) translateY(-140px) rotate(${-angle}deg)`,
-                        opacity: isActive ? 1 : 0.7,
-                        scale: isActive ? '1.3' : '1',
-                      }}
-                      onClick={() => setColorWheelIndex(i)}
-                    />
-                  );
-                })}
-              </div>
-
-              {/* Current colour drape overlay */}
-              <div
-                className="color-overlay-drape"
-                style={{
-                  backgroundColor: allColors[colorWheelIndex % allColors.length]?.hex,
-                  opacity: 0.55
-                }}
-              />
-
-              {/* Current colour label */}
-              <div className="wheel-colour-label">
-                <span className="colour-name">{allColors[colorWheelIndex % allColors.length]?.name}</span>
-              </div>
-
-              {/* Swipe hint arrows */}
+              }
+              setTouchStart(null);
+            }}
+          >
+            {/* Season name header */}
+            <div className="season-header">
               <button
-                className="wheel-arrow left"
-                onClick={() => setColorWheelIndex(prev => (prev - 1 + allColors.length) % allColors.length)}
+                className="season-nav-btn"
+                onClick={() => {
+                  const seasonIds = seasonsList.map(s => s.id);
+                  const currentIndex = seasonIds.indexOf(currentSeason);
+                  const newIndex = (currentIndex - 1 + seasonIds.length) % seasonIds.length;
+                  setCurrentSeason(seasonIds[newIndex]);
+                }}
               >
                 ‹
               </button>
+              <div className="season-name">
+                <span className="season-label">SEASON</span>
+                <h3>{season?.name}</h3>
+              </div>
               <button
-                className="wheel-arrow right"
-                onClick={() => setColorWheelIndex(prev => (prev + 1) % allColors.length)}
+                className="season-nav-btn"
+                onClick={() => {
+                  const seasonIds = seasonsList.map(s => s.id);
+                  const currentIndex = seasonIds.indexOf(currentSeason);
+                  const newIndex = (currentIndex + 1) % seasonIds.length;
+                  setCurrentSeason(seasonIds[newIndex]);
+                }}
               >
                 ›
               </button>
             </div>
 
-            <div className="wheel-controls">
-              <p className="swipe-hint">← Swipe or tap arrows to try colours →</p>
-              <div className="wheel-buttons">
-                <button className="retake-btn" onClick={() => { setImage(null); setColorWheelIndex(0); }}>
-                  New Photo
-                </button>
-                <button
-                  className="this-is-me-btn"
-                  onClick={() => {
-                    const selectedColor = allColors[colorWheelIndex % allColors.length];
-                    setOverlayColor(selectedColor);
-                    alert(`Great choice! ${selectedColor.name} looks lovely on you.`);
-                  }}
-                >
-                  This suits me!
-                </button>
+            {/* Photo with colour halo */}
+            <div className="colour-halo-container">
+              {/* Top row of colours */}
+              <div className="halo-row top">
+                {allColors.slice(0, 5).map((color, i) => (
+                  <div
+                    key={i}
+                    className="halo-swatch"
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  />
+                ))}
               </div>
+
+              {/* Middle section: side colours + photo + side colours */}
+              <div className="halo-middle">
+                <div className="halo-column left">
+                  {allColors.slice(5, 8).map((color, i) => (
+                    <div
+                      key={i}
+                      className="halo-swatch"
+                      style={{ backgroundColor: color.hex }}
+                      title={color.name}
+                    />
+                  ))}
+                </div>
+
+                <div className="photo-circle">
+                  <img src={image} alt="Your photo" />
+                </div>
+
+                <div className="halo-column right">
+                  {allColors.slice(8, 11).map((color, i) => (
+                    <div
+                      key={i}
+                      className="halo-swatch"
+                      style={{ backgroundColor: color.hex }}
+                      title={color.name}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom row of colours */}
+              <div className="halo-row bottom">
+                {allColors.slice(11, 16).map((color, i) => (
+                  <div
+                    key={i}
+                    className="halo-swatch"
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <p className="swipe-hint">← Swipe to change seasons →</p>
+
+            <div className="wheel-buttons">
+              <button className="retake-btn" onClick={() => { setImage(null); }}>
+                New Photo
+              </button>
+              <button
+                className="this-is-me-btn"
+                onClick={() => {
+                  localStorage.setItem('userSeason', currentSeason);
+                  alert(`Saved! ${season?.name} is now your palette.`);
+                }}
+              >
+                This is me!
+              </button>
             </div>
           </div>
         )}
