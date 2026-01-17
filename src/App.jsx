@@ -59,9 +59,23 @@ function HomeScreen({ onSelectSeason, onOpenCamera, userSeason }) {
         </div>
       </div>
 
+      <div className="featured-badge">
+        <span className="featured-label">As Featured In</span>
+        <a
+          href="https://www.thesun.co.uk/fabulous/37928155/marks-and-spencer-jean-guide-ditching-skinnies/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="featured-link"
+        >
+          <span className="sun-logo">The Sun</span>
+          <span className="featured-title">Fashion</span>
+        </a>
+        <p className="featured-article">"The ultimate jeans guide" - Jan 2026</p>
+      </div>
+
       <footer className="home-footer">
         <p>Kelly Harvey-Welsh</p>
-        <p className="footer-sub">Personal Stylist · Colour Analyst</p>
+        <p className="footer-sub">Personal Stylist · Colour Analyst · M&S Battersea</p>
         <p className="footer-link">@iamkellyhw.thestylist</p>
       </footer>
     </div>

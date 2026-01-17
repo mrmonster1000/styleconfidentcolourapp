@@ -263,6 +263,68 @@ body {
   background: rgba(255,255,255,0.35);
 }
 
+/* Featured Badge */
+.featured-badge {
+  margin: 32px 20px 0;
+  padding: 24px;
+  background: linear-gradient(135deg, #FFFBF7 0%, #FFF5EE 100%);
+  border-radius: var(--radius-md);
+  text-align: center;
+  border: 1px solid rgba(200, 50, 50, 0.1);
+  box-shadow: 0 2px 12px rgba(200, 50, 50, 0.08);
+}
+
+.featured-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--neutral);
+  margin-bottom: 12px;
+}
+
+.featured-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  padding: 8px 16px;
+  background: var(--white);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.featured-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.sun-logo {
+  font-family: 'Georgia', serif;
+  font-weight: 700;
+  font-size: 20px;
+  color: #C8102E;
+  text-transform: uppercase;
+  letter-spacing: -0.5px;
+}
+
+.featured-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--primary);
+  padding-left: 8px;
+  border-left: 1px solid var(--neutral-light);
+}
+
+.featured-article {
+  margin-top: 12px;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--neutral);
+}
+
 /* Home Footer */
 .home-footer {
   text-align: center;
